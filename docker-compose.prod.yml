@@ -1,0 +1,43 @@
+services:
+  web:
+    build: .
+    ports:
+      - "80:80"
+    volumes:
+      - ./pk:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_NAME: kumz_db
+      DB_USER: kumz_user
+      DB_PASS: kumz_password
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - kumz_net
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: kumz_db
+      MYSQL_USER: kumz_user
+      MYSQL_PASSWORD: kumz_password
+      MYSQL_ROOT_PASSWORD: kumz_root_2024
+    volumes:
+      - ./pk/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "kumz_user", "-pkumz_password"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+    networks:
+      - kumz_net
+    restart: unless-stopped
+
+networks:
+  kumz_net:
+
+volumes:
+  db_data:

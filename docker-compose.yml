@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    image: kumz-web
+    container_name: kumz-web
+    ports:
+      - "8000:80"
+    volumes:
+      - ./pk:/var/www/html
+    networks:
+      - project_clean_appnet
+
+networks:
+  project_clean_appnet:
+    external: true
